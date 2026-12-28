@@ -34,14 +34,14 @@ class Category(_Model):
 def _validate_players(players: tuple[Player, ...]) -> None:
     if len(set(players)) != len(players):
         raise PydanticCustomError(
-            ErrorCode.DUPLICATE_PLAYER_NAME, "Player names must be unique"
+            ErrorCode.DUPLICATE_PLAYER_NAME.value, "Player names must be unique"
         )
 
 
 def _validate_categories(categories: tuple[Category, ...]) -> None:
     if len(set(categories)) != len(categories):
         raise PydanticCustomError(
-            ErrorCode.DUPLICATE_CATEGORY_NAME, "Team names must be unique"
+            ErrorCode.DUPLICATE_CATEGORY_NAME.value, "Team names must be unique"
         )
 
 
@@ -61,7 +61,7 @@ class Game(_Model):
         _validate_players(self.players)
         if len(self.players) < len(self.categories):
             raise PydanticCustomError(
-                ErrorCode.INSUFFICIENT_PLAYERS,
+                ErrorCode.INSUFFICIENT_PLAYERS.value,
                 "The number of players cannot be less than the number of teams.",
             )
         return self
@@ -105,6 +105,7 @@ class GameResult(_Model):
         # smallest sizes differ by 0 when r = 0 and by 1 otherwise.
         if max(sizes) - min(sizes) > 1:
             raise PydanticCustomError(
-                ErrorCode.UNBALANCED_TEAMS, "Team sizes must differ by at most one"
+                ErrorCode.UNBALANCED_TEAMS.value,
+                "Team sizes must differ by at most one",
             )
         return self

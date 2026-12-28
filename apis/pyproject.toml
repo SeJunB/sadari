@@ -14,7 +14,11 @@ build-backend = "uv_build"
 module-name = "sadari"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.9"]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=8",
+    "ruff>=0.9",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -22,3 +26,10 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py312"
 src = ["src"]
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
