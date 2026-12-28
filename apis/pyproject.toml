@@ -3,7 +3,9 @@ name = "sadari-backend"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "fastapi>=0.169.1",
     "pydantic>=2,<3",
+    "uvicorn>=0.58.0",
 ]
 
 [build-system]
@@ -15,6 +17,7 @@ module-name = "sadari"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.2",
     "pyright>=1.1.414",
     "pytest>=8",
     "ruff>=0.9",
