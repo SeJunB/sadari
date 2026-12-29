@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 
 from sadari.api.dependencies import get_game_service
 from sadari.api.exception_handlers import ErrorResponse
@@ -14,8 +14,12 @@ router = APIRouter(prefix="/games", tags=["Games"])
 
 @router.post(
     "",
+    status_code=status.HTTP_201_CREATED,
     operation_id="createGame",
-    responses={422: {"model": ErrorResponse, "description": "Invalid game request"}},
+    responses={
+        422: {"model": ErrorResponse, "description": "Invalid game request"},
+        500: {"model": ErrorResponse, "description": "Game creation failed"},
+    },
 )
 def create_game(
     game: Game,
@@ -24,6 +28,6 @@ def create_game(
     """Assign each player once, preserving team order.
 
     Team sizes differ by at most one. Each request generates a new assignment.
-    Results are returned immediately and are not stored.
+    Results are stored in memory until the server process exits.
     """
     return service.create_game(game)

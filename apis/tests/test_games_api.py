@@ -1,7 +1,12 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from sadari.api.dependencies import get_game_result_repository
 from sadari.errors import ErrorCode
+from sadari.game_result_repository import (
+    GameResultAlreadyExistsError,
+    InMemoryGameResultRepository,
+)
 from sadari.main import app
 from sadari.models import GameResult
 
@@ -19,8 +24,9 @@ def payload(players: list[str], teams: list[str]):
 def test_create_game():
     names = ["민수", "지영", "서준"]
     response = client.post(path, json=payload(names, ["A", "B"]))
-    assert response.status_code == 200
+    assert response.status_code == 201
     result = GameResult.model_validate(response.json())
+    assert get_game_result_repository().get(result.uuid) == result
     teams = result.category_results
     assert [team.category.name for team in teams] == ["A", "B"]
     assert sorted(p.name for t in teams for p in t.players) == sorted(names)
@@ -50,3 +56,18 @@ def test_missing_fields_produce_one_generic_error():
     assert response.status_code == 422
     (error,) = response.json()["errors"]
     assert error["code"] == ErrorCode.INVALID_REQUEST
+
+
+def test_duplicate_result_id_stays_internal(monkeypatch):
+    class ConflictingRepository(InMemoryGameResultRepository):
+        def create(self, game_result: GameResult) -> None:
+            raise GameResultAlreadyExistsError(game_result.uuid)
+
+    monkeypatch.setitem(
+        app.dependency_overrides, get_game_result_repository, ConflictingRepository
+    )
+    response = client.post(path, json=payload(["민수"], ["A"]))
+    assert response.status_code == 500
+    assert response.json() == {
+        "errors": [{"code": "INTERNAL_ERROR", "message": "Unable to create game."}]
+    }
