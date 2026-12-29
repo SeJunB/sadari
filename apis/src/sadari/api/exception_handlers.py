@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from sadari.errors import ErrorCode
-from sadari.game_service import GameCreationError
+from sadari.game_service import GameCreationError, GameResultNotFoundError
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ async def validation_exception_handler(
             code = ErrorCode(error["type"])
         except ValueError:
             code = ErrorCode.INVALID_REQUEST
-            message = "Invalid request body."
+            message = "Invalid request."
         else:
             message = error["msg"]
         errors[code] = ApiError(code=code, message=message)
@@ -57,4 +57,19 @@ async def game_creation_exception_handler(
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content=response.model_dump(mode="json"),
+    )
+
+
+async def game_result_not_found_handler(
+    request: Request, exc: GameResultNotFoundError
+) -> JSONResponse:
+    response = ErrorResponse(
+        errors=[
+            ApiError(
+                code=ErrorCode.GAME_RESULT_NOT_FOUND, message="Game result not found."
+            )
+        ]
+    )
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND, content=response.model_dump(mode="json")
     )

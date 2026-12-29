@@ -56,6 +56,7 @@ def test_missing_fields_produce_one_generic_error():
     assert response.status_code == 422
     (error,) = response.json()["errors"]
     assert error["code"] == ErrorCode.INVALID_REQUEST
+    assert error["message"] == "Invalid request."
 
 
 def test_duplicate_result_id_stays_internal(monkeypatch):
