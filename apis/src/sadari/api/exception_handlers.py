@@ -1,11 +1,16 @@
-"""Translate request validation failures into public API errors."""
+"""Translate application failures into public API errors."""
 
-from fastapi import Request
+import logging
+
+from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from sadari.errors import ErrorCode
+from sadari.game_service import GameCreationError
+
+logger = logging.getLogger(__name__)
 
 
 class ApiError(BaseModel):
@@ -16,7 +21,7 @@ class ApiError(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """Validation errors for a single request."""
+    """Errors for a single request."""
 
     errors: list[ApiError]
 
@@ -38,3 +43,18 @@ async def validation_exception_handler(
         errors[code] = ApiError(code=code, message=message)
     response = ErrorResponse(errors=list(errors.values()))
     return JSONResponse(status_code=422, content=response.model_dump(mode="json"))
+
+
+async def game_creation_exception_handler(
+    request: Request, exc: GameCreationError
+) -> JSONResponse:
+    logger.error("Game creation failed", exc_info=exc)
+    response = ErrorResponse(
+        errors=[
+            ApiError(code=ErrorCode.INTERNAL_ERROR, message="Unable to create game.")
+        ]
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=response.model_dump(mode="json"),
+    )
