@@ -19,6 +19,7 @@
     {% if teams %}
       <h1>팀 배정이 완료됐어요!</h1>
       <p class="summary">참가자 {{ total }}명이 {{ teams|length }}개 팀으로 나뉘었어요.</p>
+      <p class="summary">공유 링크 만료일 · {{ expires }} (한국 시간)</p>
       <dl>
         {% for label, value in [('참가자', total), ('팀', teams|length), ('팀당 인원', per_team)] %}
           <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
@@ -50,7 +51,7 @@
       </div>
     {% else %}
       <h1>결과를 찾을 수 없어요.</h1>
-      <p class="summary">링크가 올바른지 확인하거나 새 링크를 요청해 주세요.</p>
+      <p class="summary">링크가 만료되었거나 올바르지 않아요. 새 링크를 요청해 주세요.</p>
     {% endif %}
   </main>
   <footer>사다리 게임</footer>

@@ -1,0 +1,22 @@
+services:
+  firebase:
+    build: ./firebase
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:4000:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./apis
+    environment:
+      ENVIRONMENT: local
+      FIRESTORE_PROJECT_ID: demo-sadari
+      FIRESTORE_EMULATOR_HOST: firebase:8080
+    ports:
+      - "127.0.0.1:${SADARI_API_PORT:-8081}:8080"
+    depends_on:
+      firebase:
+        condition: service_healthy

@@ -28,6 +28,6 @@ def create_game(
     """Assign each player once, preserving team order.
 
     Team sizes differ by at most one. Each request generates a new assignment.
-    Results are stored in memory until the server process exits.
+    Use the returned UUID to retrieve the original assignment.
     """
     return service.create_game(game)

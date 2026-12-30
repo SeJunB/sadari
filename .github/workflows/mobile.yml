@@ -1,0 +1,34 @@
+name: Flutter
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    name: Flutter checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        uses: actions/checkout@v7
+        with:
+          repository: flutter/flutter
+          ref: 3.50.4
+          path: flutter-sdk
+          persist-credentials: false
+      - run: echo "$GITHUB_WORKSPACE/flutter-sdk/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test exercises
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub test exercises/duplicates_test.dart
+      - run: flutter build web --no-pub --no-wasm-dry-run
