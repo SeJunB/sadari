@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup": "game_results", "fieldPath": "expires_at", "ttl": true, "indexes": []},
+    {"collectionGroup": "game_results", "fieldPath": "category_results", "indexes": []}
+  ]
+}

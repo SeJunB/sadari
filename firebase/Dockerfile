@@ -6,5 +6,5 @@ WORKDIR /home/node
 USER node
 ENV CI=true
 RUN firebase setup:emulators:firestore && firebase setup:emulators:ui
-COPY firebase.json firestore.rules ./
+COPY firebase.json firestore.indexes.json firestore.rules ./
 CMD ["firebase", "emulators:start", "--only", "firestore", "--project", "demo-sadari"]

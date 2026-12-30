@@ -23,7 +23,7 @@ class _SharedResultPageState extends State<SharedResultPage> {
         return Frame(
           title: '게임 결과',
           children: [
-            ...heading('결과를 불러올 수 없어요', '링크와 네트워크 연결을 확인해 주세요.'),
+            ...heading('결과를 불러올 수 없어요', '링크가 만료되었거나 연결에 문제가 있어요.'),
             gap(24),
             action(
               '다시 시도',
@@ -160,6 +160,13 @@ class ResultsPage extends StatelessWidget {
           '${shared ? "참가자 " : ""}$n명이 $t개 팀으로 나뉘었습니다.',
           size: shared ? 24 : 22,
         ),
+        if (result.expiresAt case final expiry?) ...[
+          gap(6),
+          Text(
+            '공유 링크 만료일 · ${MaterialLocalizations.of(context).formatMediumDate(expiry)} ${TimeOfDay.fromDateTime(expiry).format(context)}',
+            style: type(12, color: muted),
+          ),
+        ],
         gap(shared ? 12 : 18),
         Row(
           children: [

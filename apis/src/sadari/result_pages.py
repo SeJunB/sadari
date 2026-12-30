@@ -1,5 +1,6 @@
 """Public HTML pages for shared game results."""
 
+from datetime import timedelta, timezone
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
@@ -47,6 +48,9 @@ def result_page(
         name="results.html",
         context={
             "teams": teams,
+            "expires": result.expires_at.astimezone(
+                timezone(timedelta(hours=9))
+            ).strftime("%Y.%m.%d %H:%M"),
             "total": sum(sizes),
             "per_team": str(low) if low == high else f"{low}–{high}",
         },

@@ -1,6 +1,6 @@
 """Domain models for a game and its saved team assignment."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Self
 from uuid import UUID, uuid4
 
@@ -90,6 +90,10 @@ class GameResult(_Model):
     category_results: tuple[CategoryResult, ...] = Field(min_length=1)
     uuid: UUID = Field(default_factory=uuid4)
     created_at: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
+    # Earlier documents carry only created_at. Preserve the original deadline.
+    expires_at: AwareDatetime = Field(
+        default_factory=lambda data: data["created_at"] + timedelta(days=7)
+    )
 
     @model_validator(mode="after")
     def validate_assignment(self) -> Self:

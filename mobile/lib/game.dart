@@ -10,19 +10,24 @@ const publicSite = String.fromEnvironment('SADARI_SITE', defaultValue: api);
 typedef Teams = Map<String, List<String>>;
 
 class GameResult {
-  GameResult(this.teams, {this.id});
+  GameResult(this.teams, {this.id, this.expiresAt});
   final Teams teams;
   final String? id;
+  final DateTime? expiresAt;
   int get count => teams.values.fold(0, (sum, list) => sum + list.length);
 
   factory GameResult.decode(http.Response response) {
     final data = jsonDecode(utf8.decode(response.bodyBytes));
-    return GameResult({
-      for (final row in data['category_results'])
-        row['category']['name'] as String: [
-          for (final p in row['players']) p['name'] as String,
-        ],
-    }, id: data['uuid']);
+    return GameResult(
+      {
+        for (final row in data['category_results'])
+          row['category']['name'] as String: [
+            for (final p in row['players']) p['name'] as String,
+          ],
+      },
+      id: data['uuid'],
+      expiresAt: DateTime.tryParse(data['expires_at'] ?? '')?.toLocal(),
+    );
   }
 
   static Future<GameResult> create(

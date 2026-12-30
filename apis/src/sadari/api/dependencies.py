@@ -41,4 +41,6 @@ def get_game_service(
     strategy: Annotated[AssignmentStrategy, Depends(get_assignment_strategy)],
     repository: Annotated[GameResultRepository, Depends(get_game_result_repository)],
 ) -> GameService:
-    return GameService(strategy, repository)
+    return GameService(
+        strategy, repository, retention_days=settings.game_result_retention_days
+    )

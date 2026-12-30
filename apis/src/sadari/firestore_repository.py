@@ -18,6 +18,7 @@ class FirestoreGameResultRepository:
     def create(self, game_result: GameResult) -> None:
         data = game_result.model_dump(mode="json", include={"category_results"})
         data["created_at"] = game_result.created_at
+        data["expires_at"] = game_result.expires_at
         data["schema_version"] = 1
         try:
             self._results.document(str(game_result.uuid)).create(data)

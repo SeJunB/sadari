@@ -66,5 +66,6 @@ def test_emulator_document_format():
         assert document.get().to_dict() == {
             "schema_version": 1,
             "created_at": result.created_at,
+            "expires_at": result.expires_at,
             "category_results": result.model_dump(mode="json")["category_results"],
         }
