@@ -13,10 +13,12 @@ from sadari.api.exception_handlers import (
 )
 from sadari.api.game_results import router as game_results_router
 from sadari.api.games import router as games_router
+from sadari.config import Settings
 from sadari.game_service import GameCreationError, GameResultNotFoundError
 from sadari.result_pages import router as result_pages
 
 app = FastAPI(title="Sadari API", version="1.0.0")
+app.state.settings = Settings()
 app.exception_handler(RequestValidationError)(validation_exception_handler)
 app.exception_handler(GameCreationError)(game_creation_exception_handler)
 app.exception_handler(GameResultNotFoundError)(game_result_not_found_handler)
