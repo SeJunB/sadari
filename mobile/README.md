@@ -12,10 +12,10 @@ Run these commands from `mobile/`. For an editable standalone preview, use
 
 ## Try sharing with the backend
 
-Run `sh tool/preview.sh` with Flutter and uv installed. This builds the web app and serves it alongside FastAPI at http://127.0.0.1:8081. Rebuild to see code changes. Open a shared link in another browser on this computer. The link uses `/#/game-results/{uuid}`. Anyone with access to the server and link can see names. Results expire when this local API process stops.
+Run `sh tool/preview.sh` with Flutter and uv installed. This builds the web app and serves it alongside FastAPI at http://127.0.0.1:8081. Rebuild to see code changes. Open a shared link in another browser on this computer. The link uses `/game-results/{uuid}`. Anyone with access to the server and link can see names. Results expire when this local API process stops.
 
 For a connected build, pass `--dart-define=SADARI_API=https://api.example.com` and
-`--dart-define=SADARI_SITE=https://example.com` to Flutter, replacing both origins without trailing slashes. Serve the web build at the site root. Cross-origin web builds require a backend that permits the web origin. With no API configured the app makes assignments locally. A failed API request never triggers a second, local assignment.
+`--dart-define=SADARI_SITE=https://example.com` to Flutter, replacing both origins without trailing slashes. Route `/game-results/*` and `/result-assets/*` to FastAPI on that site. The site defaults to the API origin. Cross-origin web builds require a backend that permits the web origin. With no API configured the app makes assignments locally. A failed API request never triggers a second, local assignment.
 
 ## Flutter lab
 
