@@ -1,18 +1,19 @@
+from contextlib import closing
 from uuid import uuid4
 
 import pytest
 
+from sadari.api.dependencies import get_game_result_repository
 from sadari.game_result_repository import (
     GameResultAlreadyExistsError,
     GameResultRepository,
-    InMemoryGameResultRepository,
 )
 from sadari.models import Category, CategoryResult, GameResult, Player
 
 
 @pytest.fixture
 def repository() -> GameResultRepository:
-    return InMemoryGameResultRepository()
+    return get_game_result_repository()
 
 
 def make_result(name: str) -> GameResult:
@@ -45,3 +46,25 @@ def test_duplicate_id_preserves_original(repository: GameResultRepository):
         repository.create(conflicting)
 
     assert repository.get(original.uuid) == original
+
+
+def test_emulator_document_format():
+    from google.cloud.firestore_v1 import Client
+
+    from sadari.api.dependencies import settings
+    from sadari.firestore_repository import FirestoreGameResultRepository
+
+    if not settings.firestore_emulator_host:
+        pytest.skip("Requires the local Firestore emulator")
+
+    result = make_result("민수")
+    with closing(Client(project=settings.firestore_project_id)) as client:
+        repository = get_game_result_repository()
+        assert isinstance(repository, FirestoreGameResultRepository)
+        repository.create(result)
+        document = client.collection("game_results").document(str(result.uuid))
+        assert document.get().to_dict() == {
+            "schema_version": 1,
+            "created_at": result.created_at,
+            "category_results": result.model_dump(mode="json")["category_results"],
+        }

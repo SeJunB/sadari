@@ -11,7 +11,7 @@ jobs:
   checks:
     name: API checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apis
@@ -36,3 +36,14 @@ jobs:
         run: uv run --locked pytest
       - name: Build and smoke test API container
         run: sh smoke.sh
+      - name: Start Firestore emulator
+        working-directory: .
+        run: docker compose up --build --wait firebase
+      - name: Run API and repository tests against Firestore
+        env:
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
+        run: uv run --locked pytest
+      - name: Stop emulator
+        if: always()
+        working-directory: .
+        run: docker compose down
