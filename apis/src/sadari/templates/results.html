@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>게임 결과 · 사다리 게임</title>
+  <meta property="og:title" content="사다리 게임 · 게임 결과">
+  <meta property="og:description" content="링크를 열어 팀 배정 결과를 확인해 보세요.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="{{ url_for('result-assets', path='results.css').path }}">
+  {% if teams %}<script defer src="{{ url_for('result-assets', path='share.js').path }}"></script>{% endif %}
+</head>
+<body>
+  <header>사다리 게임</header>
+  <main>
+    <p class="eyebrow">게임 결과</p>
+    {% if teams %}
+      <h1>팀 배정이 완료됐어요!</h1>
+      <p class="summary">참가자 {{ total }}명이 {{ teams|length }}개 팀으로 나뉘었어요.</p>
+      <dl>
+        {% for label, value in [('참가자', total), ('팀', teams|length), ('팀당 인원', per_team)] %}
+          <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      <section aria-label="팀별 참가자">
+        {% for team in teams %}
+          <article>
+            <div class="title">
+              <h2>{{ team.category.name }}</h2>
+              <span>{{ team.players|length }}명</span>
+            </div>
+            {% for row in team.players|batch(5) %}
+              <p>{{ row|map(attribute='name')|join(' · ') }}</p>
+            {% endfor %}
+          </article>
+        {% endfor %}
+      </section>
+      <div class="actions">
+        <button type="button" id="share" hidden>
+          <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3 11v8h14v-8M10 14V1.8M5 7l5-5 5 5"/>
+          </svg>
+          결과 공유하기
+        </button>
+        <output aria-live="polite"></output>
+        <input hidden readonly aria-label="공유 링크">
+        <noscript>브라우저 주소창에서 링크를 복사해 공유하세요.</noscript>
+      </div>
+    {% else %}
+      <h1>결과를 찾을 수 없어요.</h1>
+      <p class="summary">링크가 올바른지 확인하거나 새 링크를 요청해 주세요.</p>
+    {% endif %}
+  </main>
+  <footer>사다리 게임</footer>
+</body>
+</html>

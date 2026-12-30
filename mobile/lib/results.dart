@@ -49,7 +49,7 @@ class ResultsPage extends StatelessWidget {
   Future<void> share(BuildContext context) async {
     final bounds = context.findRenderObject() as RenderBox;
     final text = publicSite.isNotEmpty && result.id != null
-        ? '$publicSite/#/game-results/${result.id}'
+        ? '$publicSite/game-results/${result.id}'
         : [
             '사다리 게임 · 팀 배정 결과',
             for (final e in result.teams.entries)

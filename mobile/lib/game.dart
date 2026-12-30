@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const sampleNames = ['민수', '지영', '서준', '수진', '현우', '유진', '지훈', '수빈'];
 const api = String.fromEnvironment('SADARI_API');
-const publicSite = String.fromEnvironment('SADARI_SITE');
+const publicSite = String.fromEnvironment('SADARI_SITE', defaultValue: api);
 typedef Teams = Map<String, List<String>>;
 
 class GameResult {
