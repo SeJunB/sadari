@@ -63,3 +63,16 @@ def test_expired_result_is_hidden_before_storage_cleanup():
         assert response.status_code == 404
         assert "민수" not in response.text
     assert repository.get(expired.uuid) == expired
+
+
+def test_changing_retention_does_not_extend_existing_links(monkeypatch):
+    from sadari.api.dependencies import settings
+
+    game = {"players": [{"name": "민수"}], "categories": [{"name": "A"}]}
+    monkeypatch.setattr(settings, "game_result_retention_days", 2)
+    result = client.post("/api/v1/games", json=game).json()
+    deadline = datetime.fromisoformat(result["expires_at"])
+    assert deadline - datetime.fromisoformat(result["created_at"]) == timedelta(days=2)
+
+    monkeypatch.setattr(settings, "game_result_retention_days", 10)
+    assert client.get(f"{path}/{result['uuid']}").json() == result
