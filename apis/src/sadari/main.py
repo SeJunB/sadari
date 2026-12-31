@@ -14,6 +14,8 @@ from sadari.api.exception_handlers import (
 )
 from sadari.api.game_results import router as game_results_router
 from sadari.api.games import router as games_router
+from sadari.config import Environment
+from sadari.dev_access import DevelopmentAccess
 from sadari.game_service import GameCreationError, GameResultNotFoundError
 from sadari.result_pages import router as result_pages
 
@@ -30,3 +32,7 @@ app.mount(
     StaticFiles(directory=Path(__file__).parent / "static"),
     name="result-assets",
 )
+
+if settings.environment == Environment.DEV:
+    app.add_middleware(DevelopmentAccess)
+    app.mount("/", StaticFiles(directory="/app/web", html=True))
