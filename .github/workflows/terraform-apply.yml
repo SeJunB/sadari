@@ -1,0 +1,53 @@
+name: Apply development infrastructure
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full main commit SHA reviewed in the plan
+        required: true
+        type: string
+      approval:
+        description: Approval fingerprint from the plan for this main commit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: sadari-dev-release
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.repository == 'SeJunB/sadari' && github.actor_id == '59495079' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: development-apply
+    env:
+      REVISION: ${{ inputs.revision }}
+      TF_IN_AUTOMATION: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify approved source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$REVISION" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: sadari-dev-56ece
+          workload_identity_provider: projects/1098393411076/locations/global/workloadIdentityPools/sadari-actions/providers/github
+          service_account: sadari-ci-apply@sadari-dev-56ece.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Recheck the approved plan and apply
+        env:
+          APPROVAL: ${{ inputs.approval }}
+        run: python3 ci/terraform_dev.py apply

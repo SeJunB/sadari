@@ -11,6 +11,10 @@ resource "google_cloud_run_v2_service" "web" {
   location            = google_artifact_registry_repository.api.location
   deletion_protection = true
   ingress             = "INGRESS_TRAFFIC_ALL"
+  # The delivery workflow owns revision selection and rollback.
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, traffic]
+  }
   template {
     service_account = google_service_account.api.email
     scaling {

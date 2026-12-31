@@ -1,0 +1,66 @@
+name: Deploy development
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apis/**'
+      - 'mobile/**'
+      - 'ci/**'
+      - '.github/workflows/deploy-dev.yml'
+  workflow_dispatch:
+    inputs:
+      rollback_revision:
+        description: Optional existing sadari-api revision to restore
+        type: string
+        required: false
+
+permissions:
+  contents: read
+concurrency:
+  group: sadari-dev-release
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'SeJunB/sadari' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.actor_id == '59495079')
+    environment: development
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ROLLBACK: ${{ inputs.rollback_revision }}
+      SITE: https://sadari-dev-56ece.web.app
+      IMAGE: asia-northeast3-docker.pkg.dev/sadari-dev-56ece/sadari-api/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.ROLLBACK == ''
+        with:
+          repository: flutter/flutter
+          ref: refs/tags/3.50.4
+          path: flutter-sdk
+          persist-credentials: false
+      - name: Build the development web image
+        if: env.ROLLBACK == ''
+        run: |
+          export PATH="$GITHUB_WORKSPACE/flutter-sdk/bin:$PATH"
+          (cd mobile && flutter pub get --enforce-lockfile &&
+            flutter build web --no-pub --no-wasm-dry-run --dart-define=SADARI_API="$SITE" --output="$RUNNER_TEMP/web")
+          docker build -t sadari-dev-base apis
+          docker build -f apis/Dockerfile.dev -t "$IMAGE:$GITHUB_SHA" "$RUNNER_TEMP/web"
+      - name: Check that the release still matches main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: sadari-dev-56ece
+          workload_identity_provider: projects/1098393411076/locations/global/workloadIdentityPools/sadari-actions/providers/github
+          service_account: sadari-ci-deploy@sadari-dev-56ece.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Publish and verify revision
+        run: bash ci/deploy-dev.sh
