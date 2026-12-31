@@ -13,10 +13,10 @@ class Environment(StrEnum):
     PROD = "prod"
 
 
-# Replace the cloud IDs here when the projects are provisioned.
+# The production ID is provisional until that project is created.
 PROJECTS = {
     Environment.LOCAL: "demo-sadari",
-    Environment.DEV: "sadari-dev",
+    Environment.DEV: "sadari-dev-56ece",
     Environment.PROD: "sadari-prod",
 }
 
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     environment: Environment = Environment.LOCAL
     firestore_project_id: str = "demo-sadari"
     firestore_emulator_host: str | None = None
+    owner_email: str = ""
+    google_client_id: str = ""
     game_result_retention_days: int = Field(default=7, gt=0, le=365)
 
     @model_validator(mode="after")
@@ -41,4 +43,11 @@ class Settings(BaseSettings):
             "firebase:8080",
         }:
             raise ValueError("Use the local Firestore emulator on port 8080")
+        if self.environment == Environment.DEV and not (
+            self.owner_email.endswith("@gmail.com")
+            and self.google_client_id.endswith(".apps.googleusercontent.com")
+        ):
+            raise ValueError(
+                "Development requires the owner Gmail address and Google client ID"
+            )
         return self

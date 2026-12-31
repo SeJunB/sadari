@@ -17,9 +17,9 @@ so keep the emulator bound to loopback.
 Run `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 uv run pytest` in apis
 to exercise the same repository contract and HTTP routes as CI.
 
-Cloud deployments must pair ENVIRONMENT=dev with FIRESTORE_PROJECT_ID=sadari-dev
-or ENVIRONMENT=prod with FIRESTORE_PROJECT_ID=sadari-prod. Replace these
-proposed project IDs in config.py when provisioning. Leave FIRESTORE_EMULATOR_HOST
+Cloud deployments must pair ENVIRONMENT=dev with FIRESTORE_PROJECT_ID=sadari-dev-56ece
+or ENVIRONMENT=prod with FIRESTORE_PROJECT_ID=sadari-prod. Replace the
+proposed production ID in config.py when provisioning. Leave FIRESTORE_EMULATOR_HOST
 unset and grant the API runtime identity Firestore access via Application
 Default Credentials. Keep service account keys out of the image.
 
@@ -30,8 +30,9 @@ once the deadline passes. Changing GAME_RESULT_RETENTION_DAYS only affects
 new links. The managed TTL policy removes documents asynchronously.
 The emulator tests cover the access deadline, not managed cleanup.
 
-After provisioning each project, review the target ID and existing indexes.
-From this directory, deploy the policy and private client rules with
-`firebase deploy --only firestore:rules,firestore:indexes --project PROJECT_ID`.
+Development uses [Terraform](../infra/README.md) to deploy firestore.rules
+and the field overrides from firestore.indexes.json. Review and apply changes
+in the development Terraform root to keep state synchronized.
+
 Documents created before this policy need expires_at backfilled for physical
 deletion. The API uses created_at plus seven days for those reads.

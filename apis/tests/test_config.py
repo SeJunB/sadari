@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from sadari.config import Environment, Settings
+from sadari.config import PROJECTS, Environment, Settings
 
 
 @pytest.mark.parametrize(
@@ -9,9 +9,9 @@ from sadari.config import Environment, Settings
     [
         ("local", "sadari-prod"),
         ("dev", "sadari-prod"),
-        ("prod", "sadari-dev"),
+        ("prod", "sadari-dev-56ece"),
         ("prod", "demo-sadari"),
-        ("local", "sadari-dev"),
+        ("local", "sadari-dev-56ece"),
     ],
 )
 def test_reject_mismatched_project(monkeypatch, environment, project):
@@ -25,7 +25,7 @@ def test_reject_mismatched_project(monkeypatch, environment, project):
 def test_reject_emulator_in_cloud(monkeypatch, environment):
     monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "localhost:8080")
     with pytest.raises(ValidationError, match="must not use"):
-        Settings(environment=environment, firestore_project_id=f"sadari-{environment}")
+        Settings(environment=environment, firestore_project_id=PROJECTS[environment])
 
 
 def test_local_emulator_only(monkeypatch):
