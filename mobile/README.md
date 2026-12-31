@@ -1,5 +1,12 @@
 # 사다리 게임
 
+## Platforms
+
+Android is the only native release target. Run `flutter devices` and then
+`flutter run -d <android-device-id>` from this directory to test on Android.
+Flutter web is for development previews. In production, FastAPI serves shared
+result pages directly so recipients can open links in any mobile browser.
+
 ## Try the designs
 
 Run these commands from `mobile/`. For an editable standalone preview, use
