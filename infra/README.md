@@ -141,3 +141,5 @@ gcloud artifacts repositories describe sadari-api --location=asia-northeast3
 Expect create and get permissions scoped to the default database, and a
 Docker repository in Seoul. Once all applies finish, check for drift using
 the three plan commands above. All should report no changes.
+
+See [development observability](observability.md) for rollout, dashboard thresholds and log queries.

@@ -28,7 +28,8 @@ resource "google_project_iam_custom_role" "refresh" {
     "run.services.get", "run.services.getIamPolicy", "artifactregistry.repositories.get",
     "iam.roles.get", "iam.serviceAccounts.get", "datastore.databases.get",
     "datastore.indexes.get", "firebaserules.rulesets.get", "firebaserules.releases.get",
-    "firebase.projects.get", "firebasehosting.sites.get"
+    "firebase.projects.get", "firebasehosting.sites.get",
+    "monitoring.alertPolicies.get", "monitoring.dashboards.get", "monitoring.uptimeCheckConfigs.get"
   ]
 }
 
@@ -41,10 +42,14 @@ resource "google_project_iam_member" "refresh" {
 
 # IAM bindings, service activation, billing and bootstrap changes stay local.
 resource "google_project_iam_member" "infra_changes" {
-  for_each = toset(["roles/datastore.indexAdmin", "roles/firebaserules.admin", "roles/firebasehosting.admin"])
-  project  = local.project
-  member   = google_service_account.ci["apply"].member
-  role     = each.key
+  for_each = toset([
+    "roles/datastore.indexAdmin", "roles/firebaserules.admin", "roles/firebasehosting.admin",
+    "roles/monitoring.dashboardEditor", "roles/monitoring.alertPolicyEditor",
+    "roles/monitoring.uptimeCheckConfigEditor"
+  ])
+  project = local.project
+  member  = google_service_account.ci["apply"].member
+  role    = each.key
 }
 
 resource "google_artifact_registry_repository_iam_member" "apply" {

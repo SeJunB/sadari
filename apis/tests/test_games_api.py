@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -59,7 +61,7 @@ def test_missing_fields_produce_one_generic_error():
     assert error["message"] == "Invalid request."
 
 
-def test_duplicate_result_id_stays_internal(monkeypatch):
+def test_duplicate_result_id_stays_internal(monkeypatch, capsys):
     class ConflictingRepository(InMemoryGameResultRepository):
         def create(self, game_result: GameResult) -> None:
             raise GameResultAlreadyExistsError(game_result.uuid)
@@ -72,3 +74,7 @@ def test_duplicate_result_id_stays_internal(monkeypatch):
     assert response.json() == {
         "errors": [{"code": "INTERNAL_ERROR", "message": "Unable to create game."}]
     }
+    entry = json.loads(capsys.readouterr().out)
+    assert entry["exception"] == "GameCreationError"
+    assert entry["request_id"] == response.headers["x-request-id"]
+    assert "GameResultAlreadyExistsError" in entry["message"]

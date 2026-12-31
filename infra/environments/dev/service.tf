@@ -13,7 +13,7 @@ resource "google_cloud_run_v2_service" "web" {
   ingress             = "INGRESS_TRAFFIC_ALL"
   # The delivery workflow owns revision selection and rollback.
   lifecycle {
-    ignore_changes = [template[0].containers[0].image, traffic]
+    ignore_changes = [client, client_version, template[0].revision, template[0].containers[0].image, traffic]
   }
   template {
     service_account = google_service_account.api.email
