@@ -8,7 +8,7 @@ from terraform_dev import review
 
 
 class DeploymentTest(unittest.TestCase):
-    def simulate(self, fail="", rollback=""):
+    def simulate(self, fail="", rollback="", target="dev"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             commands = {
@@ -22,6 +22,7 @@ fi
 if [[ $1 == inspect ]]; then echo "repo@sha256:abc"; fi
 """,
                 "python3": """
+echo "using $1" >> "$LOG"
 echo "smoke $2" >> "$LOG"
 [[ $2 != "$FAIL" ]]
 """,
@@ -32,7 +33,7 @@ echo "smoke $2" >> "$LOG"
                 command.chmod(0o700)
             log = root / "log"
             result = subprocess.run(
-                ["bash", str(Path(__file__).with_name("deploy-dev.sh"))],
+                ["bash", str(Path(__file__).with_name("deploy.sh")), target],
                 check=False,
                 env=dict(
                     os.environ,
@@ -60,6 +61,11 @@ echo "smoke $2" >> "$LOG"
             log.index("smoke https://candidate"), log.index("--to-revisions=new=100")
         )
         self.assertNotIn("--to-revisions=old", log)
+
+    def test_production_uses_public_probes_and_restores_on_failure(self):
+        log = self.simulate(fail="https://site", target="prod")
+        self.assertEqual(log.count("using ci/smoke_prod.py"), 2)
+        self.assertIn("--to-revisions=old=100", log)
 
     def test_candidate_failure_leaves_traffic_alone(self):
         log = self.simulate(fail="https://candidate")

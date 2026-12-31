@@ -1,0 +1,51 @@
+name: Deploy production
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full main commit SHA approved for this release or rollback workflow
+        required: true
+        type: string
+      rollback_revision:
+        description: Optional existing sadari-api revision to restore
+        type: string
+        required: false
+
+permissions:
+  contents: read
+concurrency:
+  group: sadari-prod-release
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'SeJunB/sadari' && github.ref == 'refs/heads/main' && github.actor_id == '59495079' && inputs.approved_sha == github.sha
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ROLLBACK: ${{ inputs.rollback_revision }}
+      SITE: https://sadari-prod.web.app
+      IMAGE: asia-northeast3-docker.pkg.dev/sadari-prod/sadari-api/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build the API and public pages
+        if: env.ROLLBACK == ''
+        run: docker build -t "$IMAGE:$GITHUB_SHA" apis
+      - name: Check that the release still matches main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: sadari-prod
+          workload_identity_provider: projects/982036785284/locations/global/workloadIdentityPools/sadari-prod-actions/providers/github
+          service_account: sadari-ci-deploy@sadari-prod.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Publish and verify revision
+        run: bash ci/deploy.sh prod

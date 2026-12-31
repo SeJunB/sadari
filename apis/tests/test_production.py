@@ -20,6 +20,9 @@ def production(monkeypatch):
 
 def test_production_routes(production):
     client = production
+    assert "sadari-landing" in client.get("/").text
+    assert client.get("/main.dart.js").status_code == 404
+    assert client.post("/api/v1/games", json={}).status_code == 403
     for path in ("/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"):
         assert client.get(path).status_code == 404
     assert TestClient(app).get("/openapi.json").status_code == 200

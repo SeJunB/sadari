@@ -63,4 +63,4 @@ jobs:
           service_account: sadari-ci-deploy@sadari-dev-56ece.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
       - name: Publish and verify revision
-        run: bash ci/deploy-dev.sh
+        run: bash ci/deploy.sh
