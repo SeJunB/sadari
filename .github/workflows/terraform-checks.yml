@@ -18,7 +18,7 @@ jobs:
       - run: terraform fmt -check -recursive infra
       - name: Validate without Google credentials
         run: |
-          for root in infra/bootstrap infra/billing infra/environments/dev; do
+          for root in infra/bootstrap infra/billing infra/environments/dev infra/bootstrap-prod infra/environments/prod; do
             terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$root" validate
           done

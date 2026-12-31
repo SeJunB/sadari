@@ -13,7 +13,6 @@ class Environment(StrEnum):
     PROD = "prod"
 
 
-# The production ID is provisional until that project is created.
 PROJECTS = {
     Environment.LOCAL: "demo-sadari",
     Environment.DEV: "sadari-dev-56ece",

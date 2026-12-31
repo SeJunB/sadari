@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+case "${1:-dev}" in
+  dev) smoke=ci/smoke.py ;;
+  prod) smoke=ci/smoke_prod.py ;;
+  *) exit 1 ;;
+esac
 service=sadari-api
 region=asia-northeast3
 tag="check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
@@ -32,11 +37,11 @@ cleanup() {
 trap cleanup EXIT
 candidate=$(describe | jq -er --arg tag "$tag" '.status.traffic[] | select(.tag == $tag)')
 revision=$(jq -er '.revisionName' <<<"$candidate")
-python3 ci/smoke.py "$(jq -er '.url' <<<"$candidate")"
+python3 "$smoke" "$(jq -er '.url' <<<"$candidate")"
 
 echo "Previous revision: $previous. Candidate: $revision." >> "$GITHUB_STEP_SUMMARY"
 traffic --to-revisions="$revision=100"
-if ! python3 ci/smoke.py "$SITE"; then
+if ! python3 "$smoke" "$SITE"; then
   echo "::error::Restoring $previous"
   traffic --to-revisions="$previous=100"
   exit 1

@@ -1,0 +1,18 @@
+terraform {
+  required_providers {
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "8.12.0"
+    }
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 7, < 9"
+    }
+  }
+}
+
+provider "google" {
+  project               = "sadari-prod"
+  billing_project       = "sadari-prod"
+  user_project_override = true
+}

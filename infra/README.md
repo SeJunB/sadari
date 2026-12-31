@@ -1,5 +1,7 @@
 # Sadari development infrastructure
 
+For the isolated production project, see the [production runbook](production.md).
+
 All three Terraform roots use the versioned GCS bucket
 `sadari-dev-56ece-tfstate` in Seoul (asia-northeast3). The bootstrap
 root manages the bucket and the GitHub federation trust. The billing

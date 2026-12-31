@@ -19,7 +19,9 @@ target. Flutter web remains a development preview.
 - [x] Restrict production API documentation and schema access.
 - [ ] Review personal data collection, logging, link access and deletion timelines.
 - [ ] Review and publish the privacy policy and terms using the [launch checklist](docs/production-readiness.md).
-- [ ] Provision an isolated production project, billing alerts and infrastructure.
+- [x] Create sadari-prod, link billing and verify its project-specific budget.
+- [x] Register the production Android package with Firebase.
+- [ ] Apply the [production infrastructure](infra/production.md) and verify state isolation.
 - [ ] Serve shared result pages, landing and legal pages without the Flutter web bundle.
 - [ ] Replace the development login probe with production availability checks.
 - [ ] Require approval for production deployments and verify shared links in mobile browsers.
