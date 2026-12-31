@@ -19,6 +19,13 @@ locals {
       threshold = 300, duration = "300s"
       help      = "Above 300 requests per minute for five minutes. Check request logs and the billing dashboard for unexpected traffic."
     }
+    rejected = {
+      title     = "4xx responses per minute"
+      filter    = "${local.requests} AND metric.labels.response_code_class = \"4xx\""
+      window    = "60s", align = "ALIGN_SUM", reduce = "REDUCE_SUM"
+      threshold = 30, duration = "120s"
+      help      = "Above 30 client errors per minute for two minutes. Check for unexpected request spikes, sign-in failures or broken clients before treating this as abuse."
+    }
     errors = {
       title     = "5xx responses per five minutes"
       filter    = "${local.requests} AND metric.labels.response_code_class = \"5xx\""
@@ -130,7 +137,7 @@ resource "google_monitoring_dashboard" "dev" {
     displayName = "Sadari development"
     gridLayout = {
       columns = 2
-      widgets = [for key in ["traffic", "errors", "latency", "instances", "firestore", "uptime"] : {
+      widgets = [for key in ["traffic", "rejected", "errors", "latency", "instances", "firestore", "uptime"] : {
         title = local.signals[key].title
         xyChart = {
           dataSets = [{

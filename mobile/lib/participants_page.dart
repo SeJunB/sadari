@@ -56,6 +56,10 @@ class _EditorState extends State<_Editor> {
   }
 
   void add() {
+    if (api.isNotEmpty && count >= 200) {
+      notice(context, '최대 200개까지 추가할 수 있어요.');
+      return;
+    }
     String name = '';
     if (teams) {
       if (count >= widget.players!.length) {
@@ -108,6 +112,11 @@ class _EditorState extends State<_Editor> {
   Future<void> next() async {
     FocusScope.of(context).unfocus();
     final values = names;
+    if (api.isNotEmpty &&
+        (values.length > 200 || values.any((v) => v.runes.length > 64))) {
+      notice(context, '참가자와 팀은 각각 최대 200개, 이름은 64자까지 가능해요.');
+      return;
+    }
     if (values.contains('') || values.toSet().length != values.length) {
       setState(() => validate = true);
       notice(context, '비어 있거나 중복된 이름을 확인해 주세요.');
@@ -236,6 +245,12 @@ class _EditorState extends State<_Editor> {
               gap(14),
             ] else ...[
               ...heading('팀을 설정해주세요', '팀 수와 팀 이름을 정할 수 있어요.'),
+              if (api.isNotEmpty) ...[
+                gap(12),
+                const Text(
+                  '참가자와 팀 이름은 서버에 7일간 저장돼요. 링크가 있는 누구나 결과를 볼 수 있으니 동의를 받고 별명을 사용해 주세요.',
+                ),
+              ],
               gap(34),
               Text('팀 개수', style: type(13, bold: true)),
               gap(12),

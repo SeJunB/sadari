@@ -27,7 +27,15 @@ def client(monkeypatch):
 
 @pytest.mark.parametrize(
     "path",
-    ["/", "/api/v1/games", "/game-results/example", "/openapi.json", "/main.dart.js"],
+    [
+        "/",
+        "/privacy",
+        "/terms",
+        "/api/v1/games",
+        "/game-results/example",
+        "/openapi.json",
+        "/main.dart.js",
+    ],
 )
 def test_private_routes(client, path):
     assert client.get(path).status_code == 401

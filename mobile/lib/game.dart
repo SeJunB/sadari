@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_check.dart';
+
 const sampleNames = ['민수', '지영', '서준', '수진', '현우', '유진', '지훈', '수빈'];
 const api = String.fromEnvironment('SADARI_API');
 const publicSite = String.fromEnvironment('SADARI_SITE', defaultValue: api);
@@ -38,7 +40,7 @@ class GameResult {
       final response = await http
           .post(
             Uri.parse('$api/api/v1/games'),
-            headers: {'Content-Type': 'application/json; charset=utf-8'},
+            headers: await gameCreationHeaders(),
             body: jsonEncode({
               'players': [
                 for (final name in names) {'name': name},

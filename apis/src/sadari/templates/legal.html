@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/result-assets/legal.css">
+</head>
+<body>
+  <main>
+    <span lang="ko">사다리 게임</span>
+    <h1>{{ title }}</h1>
+    {% for section in sections %}
+      {% set heading, _, body = section.partition('\n') %}
+      <h2>{{ heading }}</h2>
+      <p>{{ body }}</p>
+    {% endfor %}
+  </main>
+  <nav><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></nav>
+</body>
+</html>

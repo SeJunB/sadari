@@ -1,0 +1,22 @@
+Sadari Privacy Policy
+
+Who operates Sadari
+SeJun Bae operates Sadari (사다리 게임), an Android app and result website for the United States. Contact qotpwns123@gmail.com with privacy questions or requests. You can play without creating a production account.
+
+Names and team assignments
+When you start an online game, Sadari sends the participant names and team labels you enter over HTTPS to generate teams. Use nicknames and get permission from everyone you include. We store the assignment, its random identifier and timing information so people can open the result. Offline games run on your device.
+
+Who can see a result
+Anyone with the link can see all the names and teams without signing in. Recipients can forward the link or keep copies. When you share through another app, that app handles the information under its own policy. Deleting a result cannot remove copies held by others.
+
+Storage and deletion
+Online results stop being available after seven days. Google Firestore deletes expired records asynchronously, so physical deletion can take longer. Saved participant lists remain on your device until you delete them in the list manager or clear app data. Device backups may retain copies.
+
+Service providers and logs
+When you create an online game on Android, Firebase App Check uses Google Play Integrity to verify the app and device. Google processes app and device information for this check. Sadari receives a verification token to help prevent abuse. We use Google Cloud and Firebase for hosting, processing, storage and monitoring. Data may be processed outside the United States, including in South Korea. Requests can produce logs containing IP addresses, browser or device details, URLs including result identifiers, timestamps, status codes, timing and diagnostic information. We use logs to operate, troubleshoot and protect Sadari. They expire separately under cloud logging retention settings. We do not sell personal data or use it for advertising.
+
+Your choices
+For access or early deletion, email qotpwns123@gmail.com with the result identifier and your request. Avoid sending the full roster. We may need to verify your relationship to the game to protect others. We may retain information as required by law.
+
+Children and updates
+Sadari is intended for ages 13 and up. Please contact us if you believe a child's personal information was submitted so we can investigate and remove it. We will post updates to this policy here.

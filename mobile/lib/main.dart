@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'game.dart';
+import 'legal.dart';
 import 'participants_page.dart';
 import 'results.dart';
 import 'rosters.dart';
@@ -63,7 +64,7 @@ class HomePage extends StatelessWidget {
               gap(12),
               Text(api.isEmpty ? '이 기기에서 팀을 나눕니다.' : '서버에서 팀을 나눕니다.'),
               gap(12),
-              const Text('참가자 목록은 이 기기에만 저장됩니다.'),
+              const Text('저장한 명단은 기기에 보관돼요. 온라인 게임을 시작하면 참가자와 팀 이름이 서버로 전송돼요.'),
               gap(20),
               action('저장 목록 관리', () {
                 Navigator.pop(ctx);
@@ -124,6 +125,22 @@ class HomePage extends StatelessWidget {
         _tile('참가자 목록', '저장한 명단을 불러오거나 관리해요', saved),
         gap(18),
         _tile('빠른 시작', '기본 설정으로 바로 게임을 시작해요', () => start(sampleNames)),
+        if (publicSite.isNotEmpty)
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () =>
+                    open(context, const LegalPage('privacy', '개인정보처리방침')),
+                child: const Text('개인정보처리방침'),
+              ),
+              TextButton(
+                onPressed: () =>
+                    open(context, const LegalPage('terms', '이용약관')),
+                child: const Text('이용약관'),
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -13,10 +13,12 @@ target. Flutter web remains a development preview.
 ## Before public launch
 
 - [ ] Evaluate rate limits for game creation and shared reads against observed traffic and costs.
-- [ ] Review input size limits and abuse prevention for public endpoints.
-- [ ] Restrict production API documentation and schema access.
+- [x] Limit game creation payloads and roster sizes.
+- [ ] Register the signed production Android app with Play Integrity and test App Check.
+- [ ] Deploy and verify high traffic and 4xx alerts in production.
+- [x] Restrict production API documentation and schema access.
 - [ ] Review personal data collection, logging, link access and deletion timelines.
-- [ ] Publish a privacy policy and terms of service.
+- [ ] Review and publish the privacy policy and terms using the [launch checklist](docs/production-readiness.md).
 - [ ] Provision an isolated production project, billing alerts and infrastructure.
 - [ ] Serve shared result pages, landing and legal pages without the Flutter web bundle.
 - [ ] Replace the development login probe with production availability checks.
