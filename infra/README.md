@@ -1,25 +1,31 @@
 # Sadari development infrastructure
 
-Both Terraform roots use the versioned GCS bucket
+All three Terraform roots use the versioned GCS bucket
 `sadari-dev-56ece-tfstate` in Seoul (asia-northeast3). The bootstrap
-root manages the bucket and its direct IAM policy. The development
-root manages the billing account budget and its email channel.
+root manages the bucket and the GitHub federation trust. The billing
+root manages the account budget and notification channel. These two
+roots are administered locally by the project owner. Only the development
+root is available to Terraform workflows. See [delivery](delivery.md).
 
 ## Existing environment
 
-Authenticate using `gcloud auth application-default login`. From the
+Authenticate using `gcloud auth application-default login`. For an existing checkout with the old dev backend, use
+`terraform -chdir=infra/environments/dev init -reconfigure` once. The owner
+has already migrated the state. Do not copy the old state back. From the
 repository root run these commands for each root you need.
 
 ```sh
 terraform -chdir=infra/bootstrap init
 terraform -chdir=infra/bootstrap plan
+terraform -chdir=infra/billing init
+terraform -chdir=infra/billing plan
 terraform -chdir=infra/environments/dev init
 terraform -chdir=infra/environments/dev plan
 ```
 
-Provide billing_account, alert_email, owner_email and google_client_id through the ignored
-`infra/environments/dev/terraform.tfvars` file or TF_VAR_ environment
-variables. Treat state, local backups and saved plans as sensitive.
+Store billing_account and alert_email in infra/billing/terraform.tfvars.
+Store owner_email and google_client_id in infra/environments/dev/terraform.tfvars.
+Both files are ignored by Git. Treat state, local backups and saved plans as sensitive.
 Check that the expected resources appear in `terraform state list`
 before applying changes. Stop if Terraform proposes recreating them.
 
@@ -70,22 +76,9 @@ integration before it can use this protected API.
 
 ### Updating the development image
 
-From the repository root, use a new image tag on each build. Authenticate
-Docker to asia-northeast3-docker.pkg.dev before pushing.
-
-```bash
-web_dir=$(mktemp -d)
-site=https://sadari-dev-56ece.web.app
-image=asia-northeast3-docker.pkg.dev/sadari-dev-56ece/sadari-api/web
-(cd mobile && flutter build web --dart-define=SADARI_API="$site" --output="$web_dir")
-docker build --platform linux/amd64 -t sadari-dev-base apis
-docker build --platform linux/amd64 -f apis/Dockerfile.dev -t "$image:${TAG:?set TAG first}" "$web_dir"
-docker push "$image:$TAG"
-```
-
-Use the resulting image digest in service.tf and review the development
-plan before applying. Confirm that anonymous calls to /openapi.json and
-/main.dart.js return HTTP 401 and an owner can open a game in the browser.
+Merge a reviewed application change into main or run Deploy development
+manually. Terraform uses the initial digest in service.tf only for creation.
+The [deployment workflow](delivery.md) manages later images and traffic.
 
 ## Read-only verification
 
@@ -115,10 +108,11 @@ gcloud storage buckets describe "$bucket"
 gcloud storage buckets get-iam-policy "$bucket"
 gcloud storage ls --recursive "$bucket"
 terraform -chdir=infra/bootstrap state list
+terraform -chdir=infra/billing state list
 terraform -chdir=infra/environments/dev state list
 ```
 
-Look for versioning, uniform access and public access prevention. Both roots
+Look for versioning, uniform access and public access prevention. All three roots
 should have a default.tfstate object. A temporary lock object during an
 apply is normal. Avoid printing raw state because it can contain secrets.
 
@@ -146,4 +140,4 @@ gcloud artifacts repositories describe sadari-api --location=asia-northeast3
 
 Expect create and get permissions scoped to the default database, and a
 Docker repository in Seoul. Once all applies finish, check for drift using
-the two plan commands above. Both should report no changes.
+the three plan commands above. All should report no changes.

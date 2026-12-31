@@ -32,9 +32,19 @@ resource "google_storage_bucket" "state" {
 resource "google_storage_bucket_iam_policy" "state" {
   bucket = google_storage_bucket.state.name
   policy_data = jsonencode({
-    bindings = [{
+    bindings = concat([{
       role    = "roles/storage.admin"
       members = ["projectOwner:sadari-dev-56ece"]
-    }]
+      }, {
+      role    = google_project_iam_custom_role.state_list.name
+      members = [for job in local.tf_runners : google_service_account.ci[job].member]
+      }], [for job in local.tf_runners : {
+      role    = google_project_iam_custom_role.state_access[job].name
+      members = [google_service_account.ci[job].member]
+      condition = {
+        title      = "Development state only"
+        expression = "resource.name.startsWith('projects/_/buckets/${google_storage_bucket.state.name}/objects/environments/dev-ci/')"
+      }
+    }])
   })
 }
