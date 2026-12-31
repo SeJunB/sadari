@@ -52,11 +52,16 @@ class Game(_Model):
     needs at least one team and enough players to fill every team.
     """
 
-    players: tuple[Player, ...]
-    categories: tuple[Category, ...] = Field(min_length=1)
+    players: tuple[Player, ...] = Field(max_length=200)
+    categories: tuple[Category, ...] = Field(min_length=1, max_length=200)
 
     @model_validator(mode="after")
     def validate_roster(self) -> Self:
+        # Limit only new submissions so older stored assignments remain readable.
+        if any(len(item.name) > 64 for item in (*self.players, *self.categories)):
+            raise PydanticCustomError(
+                ErrorCode.INVALID_REQUEST.value, "Names cannot exceed 64 characters."
+            )
         _validate_categories(self.categories)
         _validate_players(self.players)
         if len(self.players) < len(self.categories):

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     environment: Environment = Environment.LOCAL
     firestore_project_id: str = "demo-sadari"
     firestore_emulator_host: str | None = None
+    firebase_android_app_id: str = ""
     owner_email: str = ""
     google_client_id: str = ""
     game_result_retention_days: int = Field(default=7, gt=0, le=365)
@@ -50,4 +51,9 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Development requires the owner Gmail address and Google client ID"
             )
+        if (
+            self.environment == Environment.PROD
+            and ":android:" not in self.firebase_android_app_id
+        ):
+            raise ValueError("Production requires a Firebase Android app ID")
         return self
