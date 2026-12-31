@@ -17,6 +17,7 @@ from sadari.api.games import router as games_router
 from sadari.config import Environment
 from sadari.dev_access import DevelopmentAccess
 from sadari.game_service import GameCreationError, GameResultNotFoundError
+from sadari.request_logging import RequestLogging
 from sadari.result_pages import router as result_pages
 
 app = FastAPI(title="Sadari API", version="1.0.0")
@@ -36,3 +37,6 @@ app.mount(
 if settings.environment == Environment.DEV:
     app.add_middleware(DevelopmentAccess)
     app.mount("/", StaticFiles(directory="/app/web", html=True))
+
+# Register last so the logger also sees development authentication failures.
+app.add_middleware(RequestLogging, project=settings.firestore_project_id)

@@ -11,4 +11,4 @@ WORKDIR /app
 COPY --from=build /app/.venv .venv
 ENV PORT=8080 PYTHONDONTWRITEBYTECODE=1
 USER 10001:10001
-CMD ["sh", "-c", "exec .venv/bin/uvicorn sadari.main:app --host 0.0.0.0 --port $PORT"]
+CMD ["sh", "-c", "exec .venv/bin/uvicorn sadari.main:app --no-access-log --host 0.0.0.0 --port $PORT"]
